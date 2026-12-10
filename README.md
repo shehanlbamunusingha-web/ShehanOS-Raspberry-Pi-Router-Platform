@@ -1,117 +1,91 @@
-# 🚀 ShehanRouterOS
+# ShehanOS – Raspberry Pi Router Platform
 
-### A Custom Raspberry Pi-Based Router & Network Management Platform
+A customised Raspberry Pi-based router and network management platform
+with a web-based administration dashboard.
 
-**Turning a Raspberry Pi into an intelligent network management platform.**
+## Overview
 
-![Raspberry Pi](https://img.shields.io/badge/Platform-Raspberry%20Pi-C51A4A?style=for-the-badge&logo=raspberrypi&logoColor=white)
-![Python](https://img.shields.io/badge/Backend-Python-blue?style=for-the-badge&logo=python&logoColor=white)
-![Frontend](https://img.shields.io/badge/Frontend-HTML%20%7C%20CSS%20%7C%20JS-orange?style=for-the-badge)
-![Linux](https://img.shields.io/badge/OS-Linux-black?style=for-the-badge&logo=linux&logoColor=white)
+ShehanOS is a software project designed to provide network management,
+system monitoring and router administration through a web interface.
 
----
+## Technologies
 
-## 🌐 Overview
+- Python
+- Flask
+- HTML5
+- CSS3
+- JavaScript
+- REST API
+- Linux
+- Raspberry Pi
 
-**ShehanRouterOS** is a customised Raspberry Pi-based router platform developed to combine network connectivity, system monitoring and network administration within a unified web-based interface.
+## Main Features
 
-It integrates Linux networking services with a custom-built dashboard, transforming a Raspberry Pi into a compact and configurable network management solution.
+- Web-based router dashboard
+- Network traffic monitoring
+- Download and upload speed monitoring
+- Network traffic visualisation
+- Connected device monitoring
+- CPU and RAM monitoring
+- System temperature monitoring
+- Router management interface
+- VLESS configuration and parsing components
 
-## ✨ Core Features
+## Hardware
 
-### 📊 Network Dashboard
-- Real-time network traffic monitoring
-- Upload and download speed visualisation
-- Network status overview
+- Raspberry Pi 3B
+- Ethernet connectivity
+- Linux-based operating environment
 
-### 📡 Wireless Networking
-- Custom Wi-Fi access point
-- DHCP and DNS management
-- Ethernet-to-Wi-Fi internet sharing
+## Project Structure
 
-### 💻 System Monitoring
-- CPU utilisation
-- RAM consumption
-- System temperature
-- Performance indicators
+- app.py – Main Python application
+- templates/ – Frontend HTML templates
+- static/css/ – Stylesheets
+- static/js/ – Frontend JavaScript
+- vless_config.py – VLESS configuration component
+- vless_parser.py – VLESS parsing component
 
-### 🔌 Device Management
-- Connected client monitoring
-- Network interface information
-- Network activity monitoring
+## Installation
 
-### 🔐 Proxy Technology
-- V2Ray / VLESS-related integration components
-- Support for proxy-based network connectivity
+1. Clone this repository.
+2. Install the required Python dependencies.
+3. Configure the Raspberry Pi network interfaces.
+4. Configure the application settings.
+5. Start the Flask application.
 
-## 🧠 System Architecture
+## Author
 
-```text
-                    INTERNET
-                        |
-                  Ethernet (WAN)
-                        |
-              +---------------------+
-              |    Raspberry Pi     |
-              |    ShehanRouterOS   |
-              +---------------------+
-                        |
-              Linux Network Services
-                 /      |       \
-               DHCP    DNS      NAT
-                 \      |       /
-                  Wi-Fi Access Point
-                        |
-                Connected Devices
-                        |
-              Web Management Dashboard
+Shehan Lakshitha Bamunusinghe
+
+## Project Status
+
+Development release.
+
+## Wi-Fi Access Point and Network Gateway
+
+The Raspberry Pi wireless interface can operate as a Wi-Fi access point.
+
+- Access point management: hostapd
+- DHCP and DNS: dnsmasq
+- Wireless gateway: 10.3.141.1/24
+- Client address range: 10.3.141.50–10.3.141.254
+- Internet interface: Ethernet (eth0)
+- IP forwarding: IPv4 forwarding
+- Network address translation: nftables
+
+### Persistent Wi-Fi Gateway Service
+
+The project includes:
+
+`deploy/systemd/shehan-wlan0-address.service`
+
+Install the service on a compatible Raspberry Pi OS system:
+
+```bash
+sudo cp deploy/systemd/shehan-wlan0-address.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now shehan-wlan0-address.service
 ```
 
-## 🛠️ Technology Stack
-
-| Component | Technologies |
-|:---|:---|
-| Hardware | Raspberry Pi |
-| Operating System | Linux |
-| Backend | Python, Flask |
-| Frontend | HTML, CSS, JavaScript |
-| Networking | DHCP, DNS, NAT, IP Forwarding |
-| Wireless Access Point | Hostapd |
-| DHCP / DNS | dnsmasq |
-| Proxy Components | V2Ray / VLESS |
-
-## 📦 Source Code
-
-The public source package is available in this repository.
-
-**Source package:** `ShehanRouterOS-Public.zip`
-
-1. Download the ZIP package.
-2. Extract the archive.
-3. Explore the project source code and deployment configuration files.
-
-## 🎯 Development Objectives
-
-- Develop a customised Linux-based router platform.
-- Integrate wireless access point and routing services.
-- Build a centralised network administration dashboard.
-- Implement real-time network and hardware performance monitoring.
-- Explore advanced networking and proxy technologies.
-
-## 👨‍💻 Developer
-
-**Shehan Lakshitha Bamunusinghe**
-
-Electronics Engineering Technology Undergraduate  
-Rajarata University of Sri Lanka
-
-*Interested in embedded systems, electronics, networking and intelligent engineering solutions.*
-
-## 📄 Licence
-
-Currently provided for educational and development purposes. A formal open-source licence may be added in a future release.
-
----
-
-**ShehanRouterOS** ⚡  
-*Built with curiosity, engineering and innovation.*
+The service restores the wireless gateway address during startup.

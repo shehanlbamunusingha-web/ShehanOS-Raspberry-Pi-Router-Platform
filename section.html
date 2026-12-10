@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="welcome">
+    <div>
+        <h2>{{ title }}</h2>
+        <p>{{ description }}</p>
+    </div>
+    <div class="router-symbol">⌁</div>
+</section>
+
+<section class="section">
+    <h3>{{ title }}</h3>
+    <article class="card">
+        <h2>Section created successfully</h2>
+        <p>This section is ready for its next development stage.</p>
+        {% if page == "devices" %}
+        <p>Connected device information will appear here.</p>
+        {% elif page == "bandwidth" %}
+        <p>Network traffic monitoring will appear here.</p>
+        {% elif page == "network" %}
+        <p>WAN and Wi-Fi configuration information will appear here.</p>
+        {% elif page == "security" %}
+        <p>Firewall monitoring will appear here.</p>
+        {% elif page == "system" %}
+        <p>System monitoring will appear here.</p>
+        {% elif page == "settings" %}
+        <p>Dashboard settings will appear here.</p>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}

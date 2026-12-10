@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090f20">
+<title>{{ title }} | Shehan Router OS</title>
+<link rel="icon" href="/static/favicon.svg">
+<link rel="stylesheet" href="/static/css/style.css?v=16">
+</head>
+<body>
+<div class="ambient ambient-one"></div>
+<div class="ambient ambient-two"></div>
+
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+    <a href="/" class="brand">
+        <div class="brand-logo">S</div>
+        <div class="brand-name"><b>SHEHAN</b><small>ROUTER OS</small></div>
+        <button class="close-menu" type="button" onclick="toggleMenu(event)">×</button>
+    </a>
+
+    <div class="nav-label">OVERVIEW</div>
+    <nav class="navigation">
+        <a class="nav-link {{ 'active' if page == 'dashboard' else '' }}" href="/">
+            <span class="nav-icon">⌂</span><span>Dashboard</span>
+            {% if page == 'dashboard' %}<span class="active-mark"></span>{% endif %}
+        </a>
+    </nav>
+
+    <div class="nav-label">NETWORK MANAGEMENT</div>
+    <nav class="navigation">
+        <a class="nav-link {{ 'active' if page == 'network' else '' }}" href="/network">
+            <span class="nav-icon">◎</span><span>Network</span>
+            {% if page == 'network' %}<span class="active-mark"></span>{% endif %}
+        </a>
+        <a class="nav-link {{ 'active' if page == 'devices' else '' }}" href="/devices">
+            <span class="nav-icon">▣</span><span>Connected Devices</span>
+            {% if page == 'devices' %}<span class="active-mark"></span>{% endif %}
+        </a>
+        <a class="nav-link {{ 'active' if page == 'bandwidth' else '' }}" href="/bandwidth">
+            <span class="nav-icon">⇅</span><span>Traffic Monitor</span>
+            {% if page == 'bandwidth' %}<span class="active-mark"></span>{% endif %}
+        </a>
+    </nav>
+
+    <div class="nav-label">SECURITY & PRIVACY</div>
+    <nav class="navigation">
+        <a class="nav-link {{ 'active' if page == 'security' else '' }}" href="/security">
+            <span class="nav-icon">⬡</span><span>Security</span>
+            {% if page == 'security' %}<span class="active-mark"></span>{% endif %}
+        </a>
+        <a class="nav-link {{ 'active' if page == 'vless' else '' }}" href="/vless">
+            <span class="nav-icon">⇄</span><span>VPN & Proxy</span>
+            {% if page == 'vless' %}<span class="active-mark"></span>{% endif %}
+        </a>
+    </nav>
+
+    <div class="nav-label">SYSTEM</div>
+    <nav class="navigation">
+        <a class="nav-link {{ 'active' if page == 'system' else '' }}" href="/system">
+            <span class="nav-icon">◉</span><span>System Monitor</span>
+            {% if page == 'system' %}<span class="active-mark"></span>{% endif %}
+        </a>
+        <a class="nav-link {{ 'active' if page == 'settings' else '' }}" href="/settings">
+            <span class="nav-icon">⚙</span><span>Administration</span>
+            {% if page == 'settings' %}<span class="active-mark"></span>{% endif %}
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <div class="router-status">
+            <span class="pulse-dot"></span>
+            <div><b>Router online</b><small>Raspberry Pi system</small></div>
+        </div>
+        <div class="version">SHEHAN ROUTER OS <span>BUILD 1.0</span></div>
+    </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+    <div class="topbar-left">
+        <button class="menu-button" onclick="toggleMenu(event)" aria-label="Open menu">☰</button>
+        <div class="breadcrumb">SHEHAN ROUTER OS <span>/</span> {{ title }}</div>
+    </div>
+    <div class="topbar-right">
+        <div class="system-online"><span class="pulse-dot"></span> SYSTEM ONLINE</div>
+        <div class="top-avatar">S</div>
+    </div>
+</header>
+
+<div class="content">
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">NETWORK MANAGEMENT PLATFORM</div>
+        <h1>{{ title }}</h1>
+        <p>{{ pages[page][1] }}</p>
+    </div>
+    <div class="live-pill"><span class="pulse-dot"></span> LIVE MONITORING</div>
+</div>
+
+{% if page == 'dashboard' %}
+<section class="hero">
+    <div class="hero-content">
+        <div class="hero-tag"><span class="pulse-dot"></span> YOUR NETWORK CONTROL CENTRE</div>
+        <h2>Everything connected.<br><span>Everything under control.</span></h2>
+        <p>Monitor your network, manage connected devices and watch your Raspberry Pi performance in real time.</p>
+        <a class="hero-link" href="/network">Explore network <span>→</span></a>
+    </div>
+    <div class="hero-orbit"><div class="orbit-ring"></div><div class="orbit-ring ring-two"></div><div class="orbit-core">S</div></div>
+    <div class="hero-decoration"></div>
+</section>
+
+<div class="section-heading"><div><span class="eyebrow">AT A GLANCE</span><h2>Network overview</h2></div><span class="small-live"><i></i> LIVE DATA</span></div>
+<div class="metric-grid four">
+    <article class="metric-card">
+        <div class="metric-top"><span>WAN CONNECTION</span><span class="metric-icon blue">↗</span></div>
+        <div class="metric-value" id="wan-status">Checking</div>
+        <div class="metric-sub" id="wan-ip">Ethernet interface</div>
+        <div class="metric-bottom"><span class="status-indicator" id="wan-indicator"></span> INTERNET INPUT · ETH0</div>
+    </article>
+    <article class="metric-card">
+        <div class="metric-top"><span>WI-FI ACCESS POINT</span><span class="metric-icon violet">◉</span></div>
+        <div class="metric-value" id="lan-status">Checking</div>
+        <div class="metric-sub" id="lan-ip">Wireless interface</div>
+        <div class="metric-bottom"><span class="status-indicator" id="lan-indicator"></span> LOCAL NETWORK · WLAN0</div>
+    </article>
+    <article class="metric-card">
+        <div class="metric-top"><span>CONNECTED CLIENTS</span><span class="metric-icon green">▣</span></div>
+        <div class="metric-value" id="device-count">0</div>
+        <div class="metric-sub">Active wireless devices</div>
+        <div class="metric-bottom">LIVE CLIENT COUNT</div>
+    </article>
+    <article class="metric-card">
+        <div class="metric-top"><span>CPU LOAD AVERAGE</span><span class="metric-icon orange">◌</span></div>
+        <div class="metric-value" id="cpu-load">--</div>
+        <div class="metric-sub">System load average</div>
+        <div class="metric-bottom">RASPBERRY PI PROCESSOR</div>
+    </article>
+</div>
+
+
+<div class="network-activity-section">
+<div class="section-heading"><div><span class="eyebrow">NETWORK ACTIVITY</span><h2>Traffic analytics</h2></div><a href="/bandwidth" class="text-link">Full analytics →</a></div>
+<div class="content-grid">
+    <article class="panel chart-panel">
+        <div class="panel-heading"><div><h3>3D Live bandwidth</h3><p>Real Ethernet throughput · approximately 3 minutes of history</p></div><span class="live-badge">LIVE</span></div>
+        <canvas id="traffic-chart" height="280"
+            role="img"
+            aria-label="Live three-dimensional style Ethernet download and upload traffic chart"></canvas>
+        <div class="chart-legend"><span><i class="legend-blue"></i> Download <b id="down-speed">0 B/s</b></span><span><i class="legend-green"></i> Upload <b id="up-speed">0 B/s</b></span></div>
+    </article>
+    <article class="panel router-info">
+        <div class="panel-heading"><div><h3>Router information</h3><p>Device and operating system</p></div><span class="metric-icon blue">ⓘ</span></div>
+        <div class="detail-row"><span>Hostname</span><b id="hostname">--</b></div>
+        <div class="detail-row"><span>Uptime</span><b id="uptime">--</b></div>
+        <div class="detail-row"><span>Kernel</span><b id="kernel">--</b></div>
+        <div class="detail-row"><span>Architecture</span><b id="platform">--</b></div>
+    </article>
+</div>
+</div>
+
+<article class="panel mother-router-panel" id="mother-router-panel">
+    <div class="panel-heading">
+        <div>
+            <h3>Mother Router Monitor</h3>
+            <p>Upstream router connected to Raspberry Pi through Ethernet</p>
+        </div>
+        <span class="live-badge" id="mother-gateway-status">CHECKING</span>
+    </div>
+
+    <div class="mother-router-summary">
+        <div>
+            <div class="panel-label">ETHERNET PATH QUALITY</div>
+            <div class="mother-quality" id="mother-quality">Checking...</div>
+            <div class="quality-bars" id="mother-quality-bars" aria-label="Ethernet path quality">
+                <i></i><i></i><i></i><i></i>
+            </div>
+            <small class="mother-note">Based on gateway response time and packet loss, not Wi-Fi radio signal strength.</small>
+        </div>
+        <div class="mother-router-icon">⌁</div>
+    </div>
+
+    <div class="mother-router-grid">
+        <div class="detail-row"><span>Mother router gateway</span><b id="mother-gateway">--</b></div>
+        <div class="detail-row"><span>Raspberry Pi WAN IP</span><b id="mother-wan-ip">--</b></div>
+        <div class="detail-row"><span>Router MAC address</span><b id="mother-mac">--</b></div>
+        <div class="detail-row"><span>Registered MAC vendor</span><b id="mother-vendor">--</b></div>
+        <div class="detail-row"><span>Gateway response</span><b id="mother-latency">--</b></div>
+        <div class="detail-row"><span>Packet loss</span><b id="mother-loss">--</b></div>
+        <div class="detail-row"><span>Internet reachability</span><b id="mother-internet">--</b></div>
+        <div class="detail-row"><span>Ethernet link speed</span><b id="mother-speed">--</b></div>
+        <div class="detail-row"><span>Ethernet duplex</span><b id="mother-duplex">--</b></div>
+        <div class="detail-row"><span>DNS servers</span><b id="mother-dns">--</b></div>
+        <div class="detail-row"><span>Ethernet RX errors</span><b id="mother-rx-errors">--</b></div>
+        <div class="detail-row"><span>Ethernet TX errors</span><b id="mother-tx-errors">--</b></div>
+    </div>
+    <div class="table-footer">
+        <span id="mother-updated">Waiting for data</span>
+        <span>Automatic refresh · 10 seconds</span>
+    </div>
+</article>
+
+
+<section class="live-gauges-section" id="live-gauges-section">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">LIVE HARDWARE TELEMETRY</span>
+            <h2>Performance intelligence</h2>
+        </div>
+        <span class="small-live"><i></i> REAL-TIME READINGS</span>
+    </div>
+
+    <div class="live-gauge-grid">
+
+        <article class="live-gauge-card gauge-blue">
+            <div class="gauge-title">MEMORY UTILISATION</div>
+            <div class="gauge-visual">
+                <svg viewBox="0 0 120 120" class="gauge-svg">
+                    <circle class="gauge-track" cx="60" cy="60" r="52"/>
+                    <circle class="gauge-progress" id="gauge-ram-ring" cx="60" cy="60" r="52"/>
+                </svg>
+                <div class="gauge-centre">
+                    <strong id="gauge-ram-value">--%</strong>
+                    <span>RAM</span>
+                </div>
+            </div>
+            <div class="gauge-description" id="gauge-ram-detail">Waiting for data</div>
+            <div class="gauge-foot"><span class="gauge-dot"></span> SYSTEM MEMORY</div>
+        </article>
+
+        <article class="live-gauge-card gauge-purple">
+            <div class="gauge-title">STORAGE UTILISATION</div>
+            <div class="gauge-visual">
+                <svg viewBox="0 0 120 120" class="gauge-svg">
+                    <circle class="gauge-track" cx="60" cy="60" r="52"/>
+                    <circle class="gauge-progress" id="gauge-storage-ring" cx="60" cy="60" r="52"/>
+                </svg>
+                <div class="gauge-centre">
+                    <strong id="gauge-storage-value">--%</strong>
+                    <span>DISK</span>
+                </div>
+            </div>
+            <div class="gauge-description" id="gauge-storage-detail">Waiting for data</div>
+            <div class="gauge-foot"><span class="gauge-dot"></span> ROOT FILESYSTEM</div>
+        </article>
+
+        <article class="live-gauge-card gauge-cyan">
+            <div class="gauge-title">CPU LOAD AVERAGE</div>
+            <div class="gauge-visual">
+                <svg viewBox="0 0 120 120" class="gauge-svg">
+                    <circle class="gauge-track" cx="60" cy="60" r="52"/>
+                    <circle class="gauge-progress" id="gauge-cpu-ring" cx="60" cy="60" r="52"/>
+                </svg>
+                <div class="gauge-centre">
+                    <strong id="gauge-cpu-value">--</strong>
+                    <span>LOAD</span>
+                </div>
+            </div>
+            <div class="gauge-description">One-minute load average</div>
+            <div class="gauge-foot"><span class="gauge-dot"></span> FOUR-CORE SCALE</div>
+        </article>
+
+        <article class="live-gauge-card gauge-orange">
+            <div class="gauge-title">PROCESSOR TEMPERATURE</div>
+            <div class="gauge-visual">
+                <svg viewBox="0 0 120 120" class="gauge-svg">
+                    <circle class="gauge-track" cx="60" cy="60" r="52"/>
+                    <circle class="gauge-progress" id="gauge-temp-ring" cx="60" cy="60" r="52"/>
+                </svg>
+                <div class="gauge-centre">
+                    <strong id="gauge-temp-value">--</strong>
+                    <span>CELSIUS</span>
+                </div>
+            </div>
+            <div class="gauge-description">Raspberry Pi temperature</div>
+            <div class="gauge-foot"><span class="gauge-dot"></span> HARDWARE SENSOR</div>
+        </article>
+
+    </div>
+</section>
+
+<div class="section-heading"><div><span class="eyebrow">HARDWARE STATUS</span><h2>System performance</h2></div><a href="/system" class="text-link">View system →</a></div>
+<div class="metric-grid three">
+    <article class="panel performance-card"><div class="panel-label">MEMORY UTILISATION</div><div class="big-number" id="memory">--</div><div class="progress-track"><i id="memory-bar"></i></div><div class="panel-foot" id="memory-detail">RAM usage</div></article>
+    <article class="panel performance-card"><div class="panel-label">CPU TEMPERATURE</div><div class="big-number" id="temperature">--</div><div class="temperature-line"><span class="temperature-dot"></span> Processor temperature</div><div class="panel-foot">LIVE HARDWARE READING</div></article>
+    <article class="panel performance-card"><div class="panel-label">STORAGE UTILISATION</div><div class="big-number" id="storage">--</div><div class="progress-track purple-track"><i id="storage-bar"></i></div><div class="panel-foot" id="storage-detail">Root filesystem</div></article>
+</div>
+
+
+
+
+<section class="panel dashboard-wifi-card" id="dashboard-wifi-switch-card">
+    <div class="dashboard-wifi-heading">
+        <div>
+            <span class="eyebrow">WIRELESS ACCESS POINT</span>
+            <h3>Wi-Fi Control</h3>
+            <p>Control your Raspberry Pi wireless network.</p>
+        </div>
+        <span id="dashboard-wifi-indicator" class="dashboard-wifi-indicator checking">
+            CHECKING
+        </span>
+    </div>
+
+    <div class="dashboard-wifi-control">
+        <div>
+            <strong id="dashboard-wifi-state">Checking Wi-Fi...</strong>
+            <p id="dashboard-wifi-ssid">Reading access point status</p>
+        </div>
+        <label class="dashboard-wifi-switch" title="Enable or disable Wi-Fi">
+            <input type="checkbox" id="dashboard-wifi-toggle">
+            <span class="dashboard-wifi-slider"></span>
+        </label>
+    </div>
+
+    <p id="dashboard-wifi-message" class="dashboard-wifi-message"
+       role="status">Checking wireless service...</p>
+</section>
+
+{% elif page == 'devices' %}
+<div class="metric-grid three">
+    <article class="metric-card"><div class="metric-top"><span>CONNECTED DEVICES</span><span class="metric-icon blue">▣</span></div><div class="metric-value" id="device-count">0</div><div class="metric-sub">Active Wi-Fi clients</div></article>
+    <article class="metric-card"><div class="metric-top"><span>WIRELESS NETWORK</span><span class="metric-icon violet">◉</span></div><div class="metric-value medium-value" id="ssid">--</div><div class="metric-sub">Wireless access point</div></article>
+    <article class="metric-card"><div class="metric-top"><span>GATEWAY ADDRESS</span><span class="metric-icon green">◎</span></div><div class="metric-value medium-value" id="gateway">--</div><div class="metric-sub">Local network gateway</div></article>
+</div>
+<article class="panel table-panel">
+    <div class="panel-heading"><div><h3>Connected clients</h3><p>Wireless stations detected by the access point</p></div><span class="live-badge">AUTO REFRESH · 5 SEC</span></div>
+    <div class="table-scroll"><table><thead><tr><th>DEVICE NAME / MAC ADDRESS</th><th>IP ADDRESS</th><th>SIGNAL</th><th>DOWNLOAD</th><th>UPLOAD</th><th>LINK RATE</th><th>STATUS</th></tr></thead><tbody id="device-table"><tr><td colspan="7">Loading connected devices...</td></tr></tbody></table></div>
+    <div class="table-footer"><span id="device-update">Waiting for router data</span><span>Source: DHCP hostname + wireless station table</span></div>
+</article>
+
+{% elif page == 'bandwidth' %}
+<div class="metric-grid two">
+    <article class="metric-card"><div class="metric-top"><span>DOWNLOAD SPEED</span><span class="metric-icon blue">↓</span></div><div class="metric-value" id="down-speed">0 B/s</div><div class="metric-sub">WAN incoming traffic · eth0</div></article>
+    <article class="metric-card"><div class="metric-top"><span>UPLOAD SPEED</span><span class="metric-icon green">↑</span></div><div class="metric-value" id="up-speed">0 B/s</div><div class="metric-sub">WAN outgoing traffic · eth0</div></article>
+</div>
+<article class="panel chart-panel large-chart"><div class="panel-heading"><div><h3>Live bandwidth monitor</h3><p>Real interface counters sampled by the router</p></div><span class="live-badge">LIVE</span></div><canvas id="traffic-chart" height="270"></canvas><div class="chart-legend"><span><i class="legend-blue"></i> Download</span><span><i class="legend-green"></i> Upload</span></div></article>
+<div class="metric-grid two">
+    <article class="panel performance-card"><div class="panel-label">TOTAL RECEIVED DATA</div><div class="big-number" id="rx-total">--</div><div class="panel-foot">ETH0 · RX COUNTER</div></article>
+    <article class="panel performance-card"><div class="panel-label">TOTAL TRANSMITTED DATA</div><div class="big-number" id="tx-total">--</div><div class="panel-foot">ETH0 · TX COUNTER</div></article>
+</div>
+
+{% elif page == 'network' %}
+<div class="metric-grid two">
+    <article class="panel network-card"><div class="network-card-heading"><span class="metric-icon blue">↗</span><div><span class="eyebrow">INTERNET INPUT</span><h3>WAN · Ethernet</h3></div><span class="live-badge" id="wan-status">CHECKING</span></div><div class="network-address" id="wan-ip">--</div><div class="detail-row"><span>Interface</span><b>eth0</b></div><div class="detail-row"><span>Default gateway</span><b id="gateway">--</b></div></article>
+    <article class="panel network-card"><div class="network-card-heading"><span class="metric-icon violet">◉</span><div><span class="eyebrow">WIRELESS ACCESS POINT</span><h3>LAN · Wi-Fi</h3></div><span class="live-badge" id="lan-status">CHECKING</span></div><div class="network-address" id="lan-ip">--</div><div class="detail-row"><span>SSID</span><b id="ssid">--</b></div><div class="detail-row"><span>Wi-Fi channel</span><b id="channel">--</b></div></article>
+</div>
+<article class="panel topology-panel"><div class="panel-heading"><div><h3>Network topology</h3><p>Your current router connection path</p></div><span class="live-badge">ROUTER MAP</span></div><div class="topology"><div class="topology-node"><span class="topology-icon">◎</span><b>INTERNET</b><small>Upstream network</small></div><span class="topology-line"></span><div class="topology-node"><span class="topology-icon">⇄</span><b>ETH0</b><small id="topology-wan">WAN interface</small></div><span class="topology-line"></span><div class="topology-node central-node"><span class="topology-icon">S</span><b>RASPBERRY PI</b><small>Routing · NAT</small></div><span class="topology-line"></span><div class="topology-node"><span class="topology-icon">⌁</span><b>WLAN0</b><small id="topology-lan">Wireless LAN</small></div></div></article>
+<div class="metric-grid three">
+    <article class="panel performance-card"><div class="panel-label">HOSTAPD</div><div class="big-number small-status" id="hostapd">--</div><div class="panel-foot">WIRELESS ACCESS POINT SERVICE</div></article>
+    <article class="panel performance-card"><div class="panel-label">DNSMASQ</div><div class="big-number small-status" id="dnsmasq">--</div><div class="panel-foot">DHCP AND DNS SERVICE</div></article>
+    <article class="panel performance-card"><div class="panel-label">NETWORK MANAGER</div><div class="big-number small-status" id="network-manager">--</div><div class="panel-foot">NETWORK INTERFACE MANAGEMENT</div></article>
+</div>
+<article class="panel"><div class="panel-heading"><div><h3>DNS configuration</h3><p>Resolver information</p></div></div><pre id="dns-info">Loading...</pre></article>
+
+<article class="panel wifi-management-panel" id="wifi-management-panel">
+    <div class="panel-heading">
+        <div>
+            <span class="eyebrow">WIRELESS ACCESS POINT</span>
+            <h3>Wi-Fi Management</h3>
+            <p>Configure your Raspberry Pi 2.4 GHz wireless network.</p>
+        </div>
+        <span class="live-badge" id="wifi-live-status">CHECKING</span>
+    </div>
+
+    <div class="wifi-status-grid">
+        <div class="detail-row"><span>Network status</span><b id="wifi-state">--</b></div>
+        <div class="detail-row"><span>Current SSID</span><b id="wifi-current-ssid">--</b></div>
+        <div class="detail-row"><span>Frequency band</span><b>2.4 GHz</b></div>
+        <div class="detail-row"><span>Security</span><b>WPA2-PSK</b></div>
+        <div class="detail-row"><span>Current channel</span><b id="wifi-current-channel">--</b></div>
+        <div class="detail-row"><span>Maximum clients</span><b id="wifi-current-clients">--</b></div>
+    </div>
+
+    <div class="wifi-admin-area">
+        <label class="vless-label" for="wifi-admin-pin">Administrator PIN</label>
+        <input class="wifi-input" id="wifi-admin-pin" type="password"
+            autocomplete="current-password" placeholder="Enter your administrator PIN">
+        <p class="wifi-help">Your PIN is checked by the router and is not saved in this page.</p>
+    </div>
+
+    <div class="wifi-form-grid">
+        <div>
+            <label class="vless-label" for="wifi-ssid">Wi-Fi network name (SSID)</label>
+            <input class="wifi-input" id="wifi-ssid" maxlength="32" placeholder="Enter network name">
+        </div>
+        <div>
+            <label class="vless-label" for="wifi-password">New Wi-Fi password</label>
+            <input class="wifi-input" id="wifi-password" type="password"
+                autocomplete="new-password" minlength="8" maxlength="63"
+                placeholder="Leave blank to keep current password">
+        </div>
+        <div>
+            <label class="vless-label" for="wifi-channel">Wi-Fi channel</label>
+            <select class="wifi-input" id="wifi-channel">
+                <option value="1">Channel 1</option><option value="2">Channel 2</option>
+                <option value="3">Channel 3</option><option value="4">Channel 4</option>
+                <option value="5">Channel 5</option><option value="6">Channel 6</option>
+                <option value="7">Channel 7</option><option value="8">Channel 8</option>
+                <option value="9">Channel 9</option><option value="10">Channel 10</option>
+                <option value="11">Channel 11</option><option value="12">Channel 12</option>
+                <option value="13">Channel 13</option>
+            </select>
+        </div>
+        <div>
+            <label class="vless-label" for="wifi-max-clients">Maximum connected clients</label>
+            <select class="wifi-input" id="wifi-max-clients">
+                <option>5</option><option>8</option><option>10</option>
+                <option>15</option><option>20</option><option>25</option>
+                <option>30</option><option>32</option>
+            </select>
+        </div>
+    </div>
+
+    <label class="wifi-check-row">
+        <input type="checkbox" id="wifi-hidden">
+        <span>Hide Wi-Fi network name (SSID)</span>
+    </label>
+
+    <div class="vless-actions">
+        <button type="button" class="vless-button primary" id="wifi-apply">APPLY WI-FI SETTINGS</button>
+        
+        
+        <button type="button" class="vless-button" id="wifi-refresh">REFRESH STATUS</button>
+    </div>
+    <p class="wifi-message" id="wifi-message" role="status">Loading Wi-Fi information...</p>
+    <div class="security-note">
+        Applying Wi-Fi changes restarts the access point and may disconnect your
+        current device. Reconnect using the updated network name and password.
+        Keep your Raspberry Pi accessible through Ethernet or SSH.
+    </div>
+</article>
+
+{% elif page == 'security' %}
+<div class="metric-grid two">
+    <article class="metric-card"><div class="metric-top"><span>FIREWALL STATUS</span><span class="metric-icon green">⬡</span></div><div class="metric-value" id="firewall-status">Checking</div><div class="metric-sub">nftables service and ruleset</div></article>
+    <article class="metric-card"><div class="metric-top"><span>CONNECTED CLIENTS</span><span class="metric-icon blue">▣</span></div><div class="metric-value" id="device-count">0</div><div class="metric-sub">Current wireless stations</div></article>
+</div>
+<article class="panel"><div class="panel-heading"><div><h3>Firewall protection</h3><p>Current Linux nftables configuration</p></div><span class="live-badge">READ ONLY</span></div><div class="detail-row"><span>Firewall service</span><b id="firewall-service">--</b></div><div class="detail-row"><span>Ruleset availability</span><b id="firewall-available">--</b></div><div class="security-note">This dashboard displays your existing firewall configuration. It does not modify or reload firewall rules.</div></article>
+<article class="panel"><div class="panel-heading"><div><h3>Active firewall rules</h3><p>Rules currently reported by nftables</p></div></div><pre id="firewall-rules">Loading firewall information...</pre></article>
+
+{% elif page == 'system' %}
+<div class="metric-grid four">
+    <article class="metric-card"><div class="metric-top"><span>CPU LOAD</span><span class="metric-icon blue">◌</span></div><div class="metric-value" id="cpu-load">--</div><div class="metric-sub">Load average · 1 minute</div></article>
+    <article class="metric-card"><div class="metric-top"><span>TEMPERATURE</span><span class="metric-icon orange">♨</span></div><div class="metric-value" id="temperature">--</div><div class="metric-sub">Processor sensor</div></article>
+    <article class="metric-card"><div class="metric-top"><span>MEMORY USED</span><span class="metric-icon violet">▤</span></div><div class="metric-value" id="memory">--</div><div class="metric-sub">Physical RAM</div></article>
+    <article class="metric-card"><div class="metric-top"><span>UPTIME</span><span class="metric-icon green">◷</span></div><div class="metric-value medium-value" id="uptime">--</div><div class="metric-sub">Time since boot</div></article>
+</div>
+<article class="panel"><div class="panel-heading"><div><h3>Hardware information</h3><p>Raspberry Pi system details</p></div></div><div class="detail-row"><span>Processor / board</span><b id="processor">--</b></div><div class="detail-row"><span>Hostname</span><b id="hostname">--</b></div><div class="detail-row"><span>Operating system</span><b id="os-name">--</b></div><div class="detail-row"><span>Kernel version</span><b id="kernel">--</b></div><div class="detail-row"><span>Architecture</span><b id="platform">--</b></div></article>
+
+<section class="live-gauges-section" id="system-live-gauges">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">LIVE HARDWARE TELEMETRY</span>
+            <h2>Real-time performance meters</h2>
+        </div>
+        <span class="small-live"><i></i> LIVE DATA</span>
+    </div>
+
+    <div class="live-gauge-grid">
+
+        <article class="live-gauge-card gauge-cyan">
+            <div class="gauge-title">CPU LOAD AVERAGE</div>
+            <div class="gauge-visual">
+                <svg viewBox="0 0 120 120" class="gauge-svg">
+                    <circle class="gauge-track" cx="60" cy="60" r="52"/>
+                    <circle class="gauge-progress" id="gauge-cpu-ring" cx="60" cy="60" r="52"/>
+                </svg>
+                <div class="gauge-centre">
+                    <strong id="gauge-cpu-value">--</strong>
+                    <span>LOAD</span>
+                </div>
+            </div>
+            <div class="gauge-description">One-minute load average</div>
+            <div class="gauge-foot"><span class="gauge-dot"></span> FOUR-CORE SCALE</div>
+        </article>
+
+        <article class="live-gauge-card gauge-orange">
+            <div class="gauge-title">CPU TEMPERATURE</div>
+            <div class="gauge-visual">
+                <svg viewBox="0 0 120 120" class="gauge-svg">
+                    <circle class="gauge-track" cx="60" cy="60" r="52"/>
+                    <circle class="gauge-progress" id="gauge-temp-ring" cx="60" cy="60" r="52"/>
+                </svg>
+                <div class="gauge-centre">
+                    <strong id="gauge-temp-value">--</strong>
+                    <span>TEMP</span>
+                </div>
+            </div>
+            <div class="gauge-description">Processor temperature</div>
+            <div class="gauge-foot"><span class="gauge-dot"></span> TEMPERATURE SENSOR</div>
+        </article>
+
+        <article class="live-gauge-card gauge-blue">
+            <div class="gauge-title">MEMORY UTILISATION</div>
+            <div class="gauge-visual">
+                <svg viewBox="0 0 120 120" class="gauge-svg">
+                    <circle class="gauge-track" cx="60" cy="60" r="52"/>
+                    <circle class="gauge-progress" id="gauge-ram-ring" cx="60" cy="60" r="52"/>
+                </svg>
+                <div class="gauge-centre">
+                    <strong id="gauge-ram-value">--%</strong>
+                    <span>RAM</span>
+                </div>
+            </div>
+            <div class="gauge-description" id="gauge-ram-detail">Waiting for data</div>
+            <div class="gauge-foot"><span class="gauge-dot"></span> SYSTEM MEMORY</div>
+        </article>
+
+        <article class="live-gauge-card gauge-purple">
+            <div class="gauge-title">STORAGE UTILISATION</div>
+            <div class="gauge-visual">
+                <svg viewBox="0 0 120 120" class="gauge-svg">
+                    <circle class="gauge-track" cx="60" cy="60" r="52"/>
+                    <circle class="gauge-progress" id="gauge-storage-ring" cx="60" cy="60" r="52"/>
+                </svg>
+                <div class="gauge-centre">
+                    <strong id="gauge-storage-value">--%</strong>
+                    <span>DISK</span>
+                </div>
+            </div>
+            <div class="gauge-description" id="gauge-storage-detail">Waiting for data</div>
+            <div class="gauge-foot"><span class="gauge-dot"></span> ROOT FILESYSTEM</div>
+        </article>
+
+    </div>
+</section>
+
+
+{% elif page == 'settings' %}
+<div class="settings-intro"><span class="metric-icon violet">⚙</span><div><h3>Router configuration</h3><p>Current configuration detected from your Raspberry Pi.</p></div></div>
+<article class="panel"><div class="panel-heading"><div><h3>Network settings</h3><p>Current interface configuration</p></div><span class="live-badge">LIVE VALUES</span></div><div class="detail-row"><span>Router name</span><b>Shehan Router OS</b></div><div class="detail-row"><span>Wi-Fi network</span><b id="ssid">--</b></div><div class="detail-row"><span>WAN interface</span><b>eth0</b></div><div class="detail-row"><span>WAN address</span><b id="wan-ip">--</b></div><div class="detail-row"><span>LAN interface</span><b>wlan0</b></div><div class="detail-row"><span>LAN address</span><b id="lan-ip">--</b></div><div class="detail-row"><span>Wi-Fi channel</span><b id="channel">--</b></div><div class="detail-row"><span>Default gateway</span><b id="gateway">--</b></div></article>
+<article class="panel"><div class="panel-heading"><div><h3>System preferences</h3><p>Dashboard information</p></div></div><div class="detail-row"><span>Dashboard refresh</span><b>5 seconds</b></div><div class="detail-row"><span>Interface theme</span><b>Midnight blue</b></div><div class="detail-row"><span>Dashboard port</span><b>5000</b></div><div class="detail-row"><span>Operating system</span><b id="os-name">--</b></div><div class="detail-row"><span>Router hostname</span><b id="hostname">--</b></div><div class="security-note">Configuration is currently read-only. This protects your working internet connection from accidental changes.</div></article>
+
+
+
+
+{% elif page == 'vless' %}
+
+<div class="vless-hero">
+    <div>
+        <span class="eyebrow">SECURE CONNECTION MANAGEMENT</span>
+        <h2>VLESS Control Centre</h2>
+        <p>Manage your Xray connection and monitor your router proxy status.</p>
+    </div>
+    <div class="vless-hero-icon">⇄</div>
+</div>
+
+<div class="metric-grid four">
+    <article class="metric-card">
+        <div class="metric-top"><span>CONNECTION</span><span class="metric-icon green">●</span></div>
+        <div class="metric-value" id="vless-status">Not configured</div>
+        <div class="metric-sub">Xray connection state</div>
+    </article>
+    <article class="metric-card">
+        <div class="metric-top"><span>LATENCY</span><span class="metric-icon blue">◷</span></div>
+        <div class="metric-value" id="vless-latency">--</div>
+        <div class="metric-sub">Connection response time</div>
+    </article>
+    <article class="metric-card">
+        <div class="metric-top"><span>PUBLIC IP</span><span class="metric-icon violet">◎</span></div>
+        <div class="metric-value medium-value" id="vless-public-ip">Not checked</div>
+        <div class="metric-sub">External IP address</div>
+    </article>
+    <article class="metric-card">
+        <div class="metric-top"><span>UPTIME</span><span class="metric-icon orange">◷</span></div>
+        <div class="metric-value medium-value" id="vless-uptime">--</div>
+        <div class="metric-sub">Active connection duration</div>
+    </article>
+</div>
+
+<article class="panel vless-config-panel">
+    <div class="panel-heading">
+        <div>
+            <span class="eyebrow">CONFIGURATION</span>
+            <h3>Import VLESS profile</h3>
+            <p>Paste a VLESS link or select a configuration file.</p>
+        </div>
+        <span class="live-badge">PRIVATE CONFIGURATION</span>
+    </div>
+
+    <label class="vless-label" for="vless-uri">VLESS connection link</label>
+    <textarea id="vless-uri" class="vless-textarea" rows="4"
+        spellcheck="false" autocomplete="off"
+        placeholder="Paste your vless:// link here"></textarea>
+
+    <div class="vless-file-row">
+        <label for="vless-file">Import configuration file</label>
+        <input type="file" id="vless-file" accept=".txt,.json,.conf">
+        <span id="vless-file-name">No file selected</span>
+    </div>
+
+    <div class="vless-actions">
+        <button type="button" id="vless-import" class="vless-button primary">IMPORT PROFILE</button>
+        <button type="button" id="vless-run" class="vless-button primary" disabled>▶ RUN</button>
+        <button type="button" id="vless-stop" class="vless-button danger" disabled>■ STOP</button>
+        <span id="vless-action-message">Import a VLESS profile to begin.</span>
+    </div>
+
+    <div class="security-note">
+        Your connection link contains private credentials. It will be submitted
+        in a POST request and must never appear in dashboard logs or URLs.
+    </div>
+</article>
+
+<div class="section-heading">
+    <div><span class="eyebrow">CONNECTION DETAILS</span><h2>Server information</h2></div>
+    <span class="small-live">WAITING FOR PROFILE</span>
+</div>
+
+<article class="panel">
+    <div class="detail-row"><span>Protocol</span><b id="vless-protocol">--</b></div>
+    <div class="detail-row"><span>Server address</span><b id="vless-server">--</b></div>
+    <div class="detail-row"><span>Server port</span><b id="vless-port">--</b></div>
+    <div class="detail-row"><span>Transport</span><b id="vless-transport">--</b></div>
+    <div class="detail-row"><span>Security</span><b id="vless-security">--</b></div>
+    <div class="detail-row"><span>Router proxy mode</span><b id="vless-router-mode">Not enabled</b></div>
+    <div class="detail-row"><span>Automatic startup</span><b id="vless-autostart">Checking</b></div>
+</article>
+
+<div class="section-heading">
+    <div><span class="eyebrow">ROUTER INTEGRATION</span><h2>Advanced controls</h2></div>
+</div>
+
+<div class="metric-grid two">
+    <article class="panel">
+        <div class="panel-heading">
+            <div><h3>Whole-router proxy</h3><p>Route Wi-Fi client traffic through Xray.</p></div>
+        </div>
+        <div class="detail-row"><span>Current mode</span><b>Direct internet</b></div>
+        <div class="security-note">
+            Transparent routing will be configured only after the VLESS connection
+            is tested successfully. Existing Wi-Fi NAT and firewall rules will be preserved.
+        </div>
+    </article>
+    <article class="panel">
+        <div class="panel-heading">
+            <div><h3>Automatic connection</h3><p>Start the saved profile after reboot.</p></div>
+        </div>
+        <div class="detail-row"><span>Xray service</span><b id="vless-service-status">Checking</b></div>
+        <div class="detail-row"><span>Service startup</span><b id="vless-service-enabled">Checking</b></div>
+        <div class="security-note">
+            Startup settings will be connected to the real system service in the next stage.
+        </div>
+    </article>
+</div>
+
+{% endif %}
+
+<footer class="footer"><span>SHEHAN ROUTER OS</span><span>RASPBERRY PI NETWORK PLATFORM</span><span id="last-update">Connecting...</span></footer>
+</div>
+</main>
+</div>
+<script src="/static/js/dashboard.js?v=14"></script>
+</body>
+</html>

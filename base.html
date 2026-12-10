@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111f35">
+<title>{{ title }} | Shehan Router OS</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+    <div class="brand">
+        <div class="brand-icon">S</div>
+        <div class="brand-text">
+            <h2>SHEHAN</h2>
+            <span>ROUTER OS</span>
+        </div>
+    </div>
+
+    <div class="menu-title">MANAGEMENT</div>
+
+    <nav>
+        <a href="/" class="{{ 'active' if page == 'dashboard' else '' }}">
+            <span class="nav-icon">▦</span> Dashboard
+        </a>
+        <a href="/devices" class="{{ 'active' if page == 'devices' else '' }}">
+            <span class="nav-icon">▣</span> Connected Devices
+        </a>
+        <a href="/bandwidth" class="{{ 'active' if page == 'bandwidth' else '' }}">
+            <span class="nav-icon">⇅</span> Bandwidth
+        </a>
+        <a href="/network" class="{{ 'active' if page == 'network' else '' }}">
+            <span class="nav-icon">⌁</span> Network
+        </a>
+        <a href="/security" class="{{ 'active' if page == 'security' else '' }}">
+            <span class="nav-icon">◈</span> Security
+        </a>
+    </nav>
+
+    <div class="menu-title second-menu">SYSTEM</div>
+
+    <nav>
+        <a href="/system" class="{{ 'active' if page == 'system' else '' }}">
+            <span class="nav-icon">⚙</span> System
+        </a>
+        <a href="/settings" class="{{ 'active' if page == 'settings' else '' }}">
+            <span class="nav-icon">☷</span> Settings
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <div class="router-status-box">
+            <span class="online-dot"></span>
+            <strong>Router interface</strong>
+            <small>Shehan Router OS</small>
+        </div>
+        <div class="version">DEVELOPMENT BUILD · 1.0</div>
+    </div>
+</aside>
+
+<main class="main">
+    <header class="topbar">
+        <div class="breadcrumb">SHEHAN ROUTER OS <span>/</span> {{ title }}</div>
+        <div class="topbar-right">
+            <div class="top-status"><span class="online-dot"></span> SYSTEM ONLINE</div>
+            <div class="profile-icon">S</div>
+        </div>
+    </header>
+
+    <div class="page-content">
+        {% block content %}{% endblock %}
+    </div>
+</main>
+
+</div>
+</body>
+</html>

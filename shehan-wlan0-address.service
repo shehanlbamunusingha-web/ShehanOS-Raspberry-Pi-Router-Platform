@@ -1,0 +1,14 @@
+[Unit]
+Description=Shehan Router OS WiFi Gateway Address
+After=hostapd.service
+Requires=hostapd.service
+Before=dnsmasq.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/ip address replace 10.3.141.1/24 dev wlan0
+ExecStart=/usr/sbin/ip link set wlan0 up
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

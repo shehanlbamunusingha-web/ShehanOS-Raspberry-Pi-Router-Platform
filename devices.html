@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Connected Devices</h1>
+        <p>Monitor devices currently connected to your Wi-Fi network.</p>
+    </div>
+    <div class="device-live-indicator">
+        <span class="online-dot"></span> LIVE MONITORING
+    </div>
+</div>
+
+<div class="device-summary-grid">
+    <div class="device-summary-card">
+        <div class="device-summary-icon">▣</div>
+        <div>
+            <span>Connected devices</span>
+            <strong id="total-devices">0</strong>
+        </div>
+    </div>
+    <div class="device-summary-card">
+        <div class="device-summary-icon">⌁</div>
+        <div>
+            <span>Wi-Fi network</span>
+            <strong>Pi_Router</strong>
+        </div>
+    </div>
+    <div class="device-summary-card">
+        <div class="device-summary-icon">◉</div>
+        <div>
+            <span>Access point</span>
+            <strong>10.3.141.1</strong>
+        </div>
+    </div>
+</div>
+
+<div class="device-panel">
+    <div class="device-panel-heading">
+        <div>
+            <h2>Client list</h2>
+            <p>Live information from the Raspberry Pi wireless interface.</p>
+        </div>
+        <span id="device-refresh-time">Waiting for data...</span>
+    </div>
+
+    <div class="device-table-wrap">
+        <table class="device-table">
+            <thead>
+                <tr>
+                    <th>DEVICE / MAC ADDRESS</th>
+                    <th>IP ADDRESS</th>
+                    <th>SIGNAL</th>
+                    <th>DOWNLOAD</th>
+                    <th>UPLOAD</th>
+                    <th>LINK SPEED</th>
+                    <th>STATUS</th>
+                </tr>
+            </thead>
+            <tbody id="device-table-body">
+                <tr>
+                    <td colspan="7" class="device-empty">Loading connected devices...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="device-note">
+        IP addresses may appear as unavailable until a connected device sends network traffic.
+        Traffic figures are interface counters, not live internet speed measurements.
+    </div>
+</div>
+<script src="/static/js/devices.js"></script>
+{% endblock %}
